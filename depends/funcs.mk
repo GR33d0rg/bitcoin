@@ -234,6 +234,26 @@ ifneq ($(host),$(build))
 $(1)_cmake += -DCMAKE_SYSTEM_NAME=$($(host_os)_cmake_system_name)
 $(1)_cmake += -DCMAKE_C_COMPILER_TARGET=$(host)
 $(1)_cmake += -DCMAKE_CXX_COMPILER_TARGET=$(host)
+ifeq ($(host_os),android)
+# Set Android NDK variables for CMake
+ifdef ANDROID_NDK
+$(1)_cmake += -DCMAKE_ANDROID_NDK=$(ANDROID_NDK)
+endif
+ifeq ($(host_arch),x86_64)
+$(1)_cmake += -DCMAKE_ANDROID_ARCH_ABI=x86_64
+$(1)_cmake += -DCMAKE_SYSTEM_PROCESSOR=x86_64
+else ifeq ($(host_arch),aarch64)
+$(1)_cmake += -DCMAKE_ANDROID_ARCH_ABI=arm64-v8a
+$(1)_cmake += -DCMAKE_SYSTEM_PROCESSOR=aarch64
+else ifeq ($(host_arch),arm)
+$(1)_cmake += -DCMAKE_ANDROID_ARCH_ABI=armeabi-v7a
+$(1)_cmake += -DCMAKE_SYSTEM_PROCESSOR=arm
+endif
+ifdef ANDROID_API_LEVEL
+$(1)_cmake += -DCMAKE_ANDROID_API=$(ANDROID_API_LEVEL)
+$(1)_cmake += -DCMAKE_SYSTEM_VERSION=$(ANDROID_API_LEVEL)
+endif
+endif
 endif
 endif
 endef

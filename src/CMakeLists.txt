@@ -58,6 +58,10 @@ if(ENABLE_IPC)
   add_subdirectory(ipc)
 endif()
 
+if(BUILD_MOBILE_LIB)
+  add_subdirectory(mobile)
+endif()
+
 add_library(bitcoin_consensus STATIC EXCLUDE_FROM_ALL
   arith_uint256.cpp
   consensus/merkle.cpp

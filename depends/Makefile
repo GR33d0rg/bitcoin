@@ -92,16 +92,20 @@ endif
 host_arch=$(firstword $(subst -, ,$(canonical_host)))
 host_vendor=$(word 2,$(subst -, ,$(canonical_host)))
 full_host_os:=$(subst $(host_arch)-$(host_vendor)-,,$(canonical_host))
-host_os:=$(findstring linux,$(full_host_os))
-host_os+=$(findstring darwin,$(full_host_os))
-host_os+=$(findstring freebsd,$(full_host_os))
-host_os+=$(findstring netbsd,$(full_host_os))
-host_os+=$(findstring openbsd,$(full_host_os))
-host_os+=$(findstring mingw32,$(full_host_os))
-
-host_os:=$(strip $(host_os))
-ifeq ($(host_os),)
-host_os=$(full_host_os)
+# Check for android first (before linux, since android contains "linux")
+ifeq ($(findstring android,$(full_host_os)),android)
+  host_os=android
+else
+  host_os:=$(findstring linux,$(full_host_os))
+  host_os+=$(findstring darwin,$(full_host_os))
+  host_os+=$(findstring freebsd,$(full_host_os))
+  host_os+=$(findstring netbsd,$(full_host_os))
+  host_os+=$(findstring openbsd,$(full_host_os))
+  host_os+=$(findstring mingw32,$(full_host_os))
+  host_os:=$(strip $(host_os))
+  ifeq ($(host_os),)
+    host_os=$(full_host_os)
+  endif
 endif
 
 $(host_arch)_$(host_os)_prefix=$(BASEDIR)/$(host)

@@ -14,6 +14,17 @@ define $(package)_set_vars
   $(package)_config_opts += -DBOOST_INSTALL_LAYOUT=system
   $(package)_config_opts += -DBUILD_TESTING=OFF
   $(package)_config_opts += -DCMAKE_DISABLE_FIND_PACKAGE_ICU=ON
+  # Override Android architecture detection for x86_64
+  ifeq ($(host_arch),x86_64)
+    ifeq ($(host_os),android)
+      $(package)_config_opts += -DANDROID_ABI=x86_64
+      $(package)_config_opts += -DANDROID_PLATFORM=android-$(ANDROID_API_LEVEL)
+      $(package)_config_opts += -DCMAKE_ANDROID_ARCH_ABI=x86_64
+      $(package)_config_opts += -DCMAKE_SYSTEM_PROCESSOR=x86_64
+      $(package)_config_opts += -DCMAKE_C_FLAGS="-march=x86-64"
+      $(package)_config_opts += -DCMAKE_CXX_FLAGS="-march=x86-64"
+    endif
+  endif
 endef
 
 define $(package)_preprocess_cmds
